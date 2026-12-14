@@ -1,0 +1,37 @@
+{
+  "name": "muhoroni-directory",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "icons": "node scripts/make-icons.mjs",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run build && npx cap sync"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "browser-image-compression": "^2.0.2",
+    "idb-keyval": "^6.3.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

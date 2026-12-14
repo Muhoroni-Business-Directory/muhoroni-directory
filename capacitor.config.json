@@ -1,0 +1,6 @@
+{
+  "appId": "ke.muhoroni.directory",
+  "appName": "Muhoroni Directory",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
