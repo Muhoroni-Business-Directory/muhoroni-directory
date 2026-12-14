@@ -1,8 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { LogOut, Shield, Trash2, Share2, CreditCard, Download } from 'lucide-react'
 import { useDB } from '../lib/store.js'
-import { useSession, signOut } from '../lib/session.js'
-import { deleteMyAccount } from '../lib/actions.js'
+import { useSession } from '../lib/session.js'
+import { deleteMyAccount, logout } from '../lib/actions.js'
 import { waShare, inviteMessage } from '../lib/whatsapp.js'
 
 export default function Me() {
@@ -59,7 +59,7 @@ export default function Me() {
         </section>
       )}
 
-      <button onClick={() => { signOut(); nav('/') }} className="btn-ghost w-full"><LogOut size={18} /> Sign out</button>
+      <button onClick={async () => { await logout(); nav('/') }} className="btn-ghost w-full"><LogOut size={18} /> Sign out</button>
     </div>
   )
 }

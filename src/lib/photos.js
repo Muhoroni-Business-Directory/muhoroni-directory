@@ -6,3 +6,7 @@ export async function uploadPhoto(file, folder, dataUrl) {
   if (backend.uploadPhoto) return backend.uploadPhoto(file, folder)
   return dataUrl
 }
+
+export async function deletePhoto(url) {
+  if (backend.deletePhoto) await backend.deletePhoto(url).catch(() => {})
+}

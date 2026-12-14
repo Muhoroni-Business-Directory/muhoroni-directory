@@ -20,7 +20,6 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const nav = useNavigate()
   const r = ROLES.find((x) => x.id === role)
-  const adminNeedsId = role === 'admin' && isLive
 
   async function submit(e) {
     e.preventDefault()
@@ -40,11 +39,11 @@ export default function Login() {
         ))}
       </div>
       <form onSubmit={submit} className="card space-y-3 p-4">
-        {(role !== 'admin' || adminNeedsId) && (
+        {role !== 'admin' && (
           <div><label className="label" htmlFor="id">{r.idLabel}</label><input id="id" className="input" required value={ident} onChange={(e) => setIdent(e.target.value)} /></div>
         )}
-        <div><label className="label" htmlFor="pin">{role === 'admin' && isLive ? 'Password' : 'PIN'}</label>
-          <input id="pin" className="input" type="password" inputMode={role === 'admin' && isLive ? 'text' : 'numeric'} required value={pin} onChange={(e) => setPin(e.target.value)} /></div>
+        <div><label className="label" htmlFor="pin">PIN</label>
+          <input id="pin" className="input" type="password" inputMode="numeric" required value={pin} onChange={(e) => setPin(e.target.value)} /></div>
         {err && <p className="text-sm text-red-600">{err}</p>}
         <button className="btn-primary w-full" disabled={busy}><LogIn size={18} /> Sign in</button>
         {role === 'resident' && <p className="text-center text-sm">New here? <Link to="/join" className="text-teal-700 underline">Join free</Link></p>}

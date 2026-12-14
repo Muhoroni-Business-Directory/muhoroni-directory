@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Camera, X, Loader2 } from 'lucide-react'
 import { compressImage, fileToDataUrl, MAX_PHOTOS } from '../lib/images.js'
-import { uploadPhoto } from '../lib/photos.js'
+import { uploadPhoto, deletePhoto } from '../lib/photos.js'
 
 // photos: [{ url, caption? }]. Enforces MAX_PHOTOS and compresses on the phone first.
 export default function PhotoPicker({ photos, onChange, folder = 'misc', withCaptions = false, max = MAX_PHOTOS }) {
@@ -37,7 +37,7 @@ export default function PhotoPicker({ photos, onChange, folder = 'misc', withCap
         {photos.map((p, i) => (
           <div key={i} className="relative">
             <img src={p.url} alt="" className="aspect-square w-full rounded-lg object-cover" />
-            <button type="button" onClick={() => onChange(photos.filter((_, k) => k !== i))} className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white" aria-label="Remove photo"><X size={14} /></button>
+            <button type="button" onClick={() => { deletePhoto(p.url); onChange(photos.filter((_, k) => k !== i)) }} className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white" aria-label="Remove photo"><X size={14} /></button>
             {withCaptions && (
               <input className="mt-1 w-full rounded border border-stone-300 px-1 py-1 text-xs" placeholder="Caption / service" value={p.caption}
                 onChange={(e) => onChange(photos.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)))} />

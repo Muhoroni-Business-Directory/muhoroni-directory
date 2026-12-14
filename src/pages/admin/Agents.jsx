@@ -27,14 +27,14 @@ export default function Agents() {
 }
 
 function AgentForm({ agent, wards, onDone, taken }) {
-  const [f, setF] = useState(agent)
+  const [f, setF] = useState({ ...agent, pin: '' })
   const [err, setErr] = useState('')
   async function submit(e) {
     e.preventDefault()
     if (!isValidKenyanPhone(f.phone)) return setErr('Phone number does not look right.')
-    if (!/^\d{4,6}$/.test(f.pin)) return setErr('PIN must be 4–6 numbers.')
+    if ((!f.id || f.pin) && !/^\d{6}$/.test(f.pin || '')) return setErr('PIN must be exactly 6 numbers.')
     if (taken.includes(f.code.toLowerCase())) return setErr('That code is already used.')
-    await saveAgent(f)
+    await saveAgent({ ...f, pin: f.pin || agent.pin })
     onDone()
   }
   const toggleWard = (id) => setF({ ...f, wardIds: f.wardIds.includes(id) ? f.wardIds.filter((x) => x !== id) : [...f.wardIds, id] })
@@ -44,7 +44,7 @@ function AgentForm({ agent, wards, onDone, taken }) {
       <div className="grid grid-cols-3 gap-2">
         <input className="input py-2" placeholder="Phone" required value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
         <input className="input py-2" placeholder="Code" required value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase().replace(/\s/g, '') })} />
-        <input className="input py-2" placeholder="PIN" required value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value })} />
+        <input className="input py-2" placeholder={f.id ? "New PIN (optional)" : "6-digit PIN"} required={!f.id} value={f.pin || ''} onChange={(e) => setF({ ...f, pin: e.target.value })} />
       </div>
       <p className="font-semibold">Assigned zones (wards)</p>
       <div className="flex flex-wrap gap-2">

@@ -26,18 +26,17 @@ export async function registerResident({ name, phone, wardId, subLocation, pin, 
     subscription: { status: 'free', paidUntil: null },
     createdAt: new Date().toISOString(),
   }
-  await backend.registerResident?.(resident)
+  await backend.registerResident?.(resident, { byAgent: !signInAfter })
   update((d) => { d.residents.push(resident) })
-  if (signInAfter) setSession({ role: 'resident', id: resident.id, name: resident.name })
+  if (signInAfter) {
+    if (backend.afterRegister) await backend.afterRegister() // live: reload with member access
+    else setSession({ role: 'resident', id: resident.id, name: resident.name })
+  }
   return resident
 }
 
 export async function signIn(role, idOrPhone, pin) {
-  if (backend.signIn) {
-    const s = await backend.signIn(role, idOrPhone, pin)
-    setSession(s)
-    return s
-  }
+  if (backend.signIn) return backend.signIn(role, idOrPhone, pin)
   const s = getState()
   let found
   if (role === 'resident') found = s.residents.find((r) => samePhone(r.phone, idOrPhone) && r.pin === pin)
@@ -86,6 +85,12 @@ export async function deleteMyAccount(residentId) {
     delete d.favorites[residentId]
   })
   setSession(null)
+  await backend.signOut?.()
+}
+
+export async function logout() {
+  setSession(null)
+  await backend.signOut?.()
 }
 
 // ---------- Listings (businesses & facilities) ----------
@@ -116,7 +121,7 @@ export async function createListing(data, createdBy) {
     pin: data.pin || null,
     consent: data.type === 'business' ? makeConsent('business', { capturedBy: createdBy }) : null,
   }
-  await backend.upsertListing?.(listing)
+  await backend.upsertListing?.(listing, true)
   update((d) => { d.listings.unshift(listing) })
   return listing
 }
@@ -128,7 +133,7 @@ export async function updateListing(id, patch) {
     Object.assign(l, patch, { updatedAt: new Date().toISOString() })
     updated = l
   })
-  await backend.upsertListing?.(updated)
+  await backend.upsertListing?.(updated, false)
 }
 
 export const deleteListing = async (id) => {

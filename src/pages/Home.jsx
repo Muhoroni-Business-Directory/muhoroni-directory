@@ -21,9 +21,12 @@ export default function Home() {
     for (const l of approved) c[l.category] = (c[l.category] || 0) + 1
     return c
   }, [approved])
-  const nBiz = approved.filter((l) => l.type === 'business').length
-  const nFac = approved.length - nBiz
-  const members = db.residents.length
+  // Live mode: visitors cannot read listings, so counts come from public_stats()
+  const ps = !approved.length && db.publicStats ? db.publicStats : null
+  const catCount = (id) => (ps ? ps.byCategory?.[id] : counts[id]) || 0
+  const nBiz = ps ? ps.businesses : approved.filter((l) => l.type === 'business').length
+  const nFac = ps ? ps.facilities : approved.length - approved.filter((l) => l.type === 'business').length
+  const members = db.publicStats?.members ?? db.residents.length
 
   const openCat = (id) => (access === 'full' ? nav(`/directory?cat=${id}`) : nav(access === 'paywall' ? '/subscribe' : '/join'))
 
@@ -60,7 +63,7 @@ export default function Home() {
                 <CategoryIcon id={c.id} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold leading-tight">{c.short}</span>
-                  <span className="text-xs text-stone-500">{counts[c.id] || 0} listed</span>
+                  <span className="text-xs text-stone-500">{catCount(c.id)} listed</span>
                 </span>
                 {access !== 'full' && <Lock size={14} className="text-stone-400" />}
               </button>
@@ -74,7 +77,7 @@ export default function Home() {
         <p className="mb-3 text-sm text-stone-600">Kisumu County • 5 wards in this pilot</p>
         <ul className="divide-y divide-stone-100">
           {db.wards.map((w) => {
-            const n = approved.filter((l) => l.wardId === w.id).length
+            const n = ps ? ps.byWard?.[w.id] || 0 : approved.filter((l) => l.wardId === w.id).length
             return (
               <li key={w.id} className="flex items-center justify-between py-2 text-sm">
                 <span><b>{w.name}</b> <span className="text-stone-500">• {w.subLocations.length} sub-locations</span></span>

@@ -169,6 +169,7 @@ function ReviewForm({ listing, resident }) {
   const [consent, setConsent] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [draftId] = useState(() => Date.now().toString(36))
 
   if (!open) return <button className="btn-amber mb-4 w-full" onClick={() => setOpen(true)}><Star size={18} /> Write a review</button>
 
@@ -200,7 +201,7 @@ function ReviewForm({ listing, resident }) {
         <label className="label" htmlFor="rt">Your review</label>
         <textarea id="rt" className="input" rows={3} required minLength={5} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder="What went well? What could be better?" />
       </div>
-      <div><span className="label">Photos (optional, up to 6)</span><PhotoPicker photos={photos} onChange={setPhotos} folder="reviews" /></div>
+      <div><span className="label">Photos (optional, up to 6)</span><PhotoPicker photos={photos} onChange={setPhotos} folder={`reviews/${resident.id}/${draftId}`} /></div>
       <ConsentBox purpose="review" checked={consent} onChange={setConsent} label="I agree to my first name, rating, review and photos being shown publicly" />
       {err && <p className="text-sm text-red-600">{err}</p>}
       <div className="flex gap-2">
