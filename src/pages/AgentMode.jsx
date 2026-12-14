@@ -101,7 +101,7 @@ export default function AgentMode() {
         </section>
       )}
 
-      {tab === 'resident' && <ResidentCapture key={formKey} wards={wards} agent={agent} onSubmit={(data) => submitEntry('resident', data, 'submit')} />}
+      {tab === 'resident' && <ResidentCapture wards={wards} agent={agent} onSubmit={(data) => submitEntry('resident', data, 'submit')} />}
 
       {tab === 'drafts' && (
         <section className="space-y-2">
@@ -157,6 +157,7 @@ function ResidentCapture({ wards, agent, onSubmit }) {
         <CheckCircle2 className="mx-auto text-teal-600" size={40} />
         <p><b>{done.name}</b> is registered. Their sign-in PIN is <b className="text-xl">{done.pin}</b></p>
         <a className="btn-wa w-full" target="_blank" rel="noreferrer" href={waLink(done.phone, msg)}><Share2 size={16} /> Send PIN to resident on WhatsApp</a>
+        <button className="btn-ghost w-full" onClick={() => { setDone(null); setF({ name: '', phone: '', wardId: wards[0]?.id || '', subLocation: '' }); setConsent(false) }}><UserPlus size={16} /> Register another resident</button>
       </section>
     )
   }

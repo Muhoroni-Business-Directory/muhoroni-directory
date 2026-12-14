@@ -15,6 +15,7 @@ const listeners = new Set()
 export async function initStore(loader) {
   if (loader) {
     state = await loader()
+    set(KEY, state).catch(() => {}) // keep a copy on the phone for offline use
   } else {
     const saved = await get(KEY).catch(() => null)
     const fresh = buildSeed()
